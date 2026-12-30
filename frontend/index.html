@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CineBook India — Online Movie Ticket Booking</title>
+<meta name="description" content="Book movie tickets online across India. Choose your city, movie, theatre, showtime and seats.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0f0f1a;--card:#1b1b2e;--card2:#23233c;--text:#f5f5fa;--muted:#a7a7c3;--accent:#e50914;--accent2:#ff7a18;--gold:#f5c518;--green:#22c55e;--border:#33334f}
+body{font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:50;background:rgba(15,15,26,.96);border-bottom:1px solid var(--border)}
+.nav{max-width:1180px;margin:auto;display:flex;align-items:center;gap:14px;padding:12px 16px;flex-wrap:wrap}
+.logo{font-size:24px;font-weight:800}.logo span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.citybtn{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:8px 16px;font-weight:600}
+.nav .spacer{flex:1}.navbtn{background:none;border:none;color:var(--text);font-weight:600;padding:8px 10px}
+.hero{background:linear-gradient(120deg,#3b0764,#7f1d1d 55%,#9a3412);padding:38px 16px;text-align:center}
+.hero h1{font-size:clamp(26px,5vw,44px);font-weight:800}.hero p{color:#ffe4e6;margin-top:8px}
+.wrap{max-width:1180px;margin:auto;padding:20px 16px 50px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.search{flex:1;min-width:200px;background:var(--card);border:1px solid var(--border);border-radius:12px;color:var(--text);padding:12px 14px;font-size:15px}
+.chip{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:9px 16px;font-weight:600}
+.chip.active{background:linear-gradient(90deg,var(--accent),var(--accent2));border-color:transparent}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.movie{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.poster{height:170px;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;color:#fff}
+.poster .big{font-size:44px;font-weight:800;opacity:.9;line-height:1}.poster .pt{font-size:19px;font-weight:700;margin-top:6px}
+.mbody{padding:14px}.meta{color:var(--muted);font-size:13px;margin:4px 0 10px}.rating{color:var(--gold);font-weight:700}
+.btn{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:12px;padding:12px 20px;font-weight:700;font-size:15px;width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}.btn.ghost{background:var(--card2);border:1px solid var(--border)}
+h2.sec{font-size:22px;margin:26px 0 6px}
+.offers{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:12px}
+.offer{background:linear-gradient(120deg,#1e293b,#334155);border:1px dashed var(--gold);border-radius:14px;padding:16px}.offer b{color:var(--gold)}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-top:16px}
+.theatre{border:1px solid var(--border);border-radius:14px;padding:16px;margin-top:14px;background:var(--card2)}
+.times{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.time{background:#052e16;color:#4ade80;border:1px solid #166534;border-radius:10px;padding:9px 14px;font-weight:700}
+.dates{display:flex;gap:10px;overflow-x:auto;padding:6px 0}
+.date{min-width:70px;text-align:center;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 6px;color:var(--text)}
+.date.active{background:linear-gradient(90deg,var(--accent),var(--accent2));border-color:transparent}
+.screen{margin:22px auto 6px;max-width:560px;text-align:center;background:linear-gradient(180deg,#93c5fd,#1d4ed8);color:#fff;border-radius:50% 50% 12px 12px/100% 100% 12px 12px;padding:10px;font-weight:700;letter-spacing:3px;font-size:13px}
+.seats{overflow-x:auto;padding:14px 4px}.srow{display:flex;align-items:center;gap:5px;justify-content:center;margin:5px 0;min-width:560px}
+.rlabel{width:22px;text-align:center;color:var(--muted);font-weight:700}
+.seat{width:30px;height:28px;border-radius:7px 7px 3px 3px;border:1px solid var(--green);background:transparent;color:#4ade80;font-size:11px;font-weight:600}
+.seat.booked{background:#3f3f46;border-color:#3f3f46;color:#71717a;cursor:not-allowed}.seat.sel{background:var(--green);color:#052e16}.gap{width:26px}
+.legend{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:8px}
+.legend i{display:inline-block;width:16px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.summary{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:16px;margin-top:16px}
+.summary .row{display:flex;justify-content:space-between;padding:5px 0;color:var(--muted)}
+.summary .row.total{color:var(--text);font-weight:800;font-size:18px;border-top:1px solid var(--border);margin-top:8px;padding-top:12px}
+label.f{display:block;margin:14px 0 6px;font-weight:600;font-size:14px}
+input.f{width:100%;background:var(--card2);border:1px solid var(--border);border-radius:12px;color:var(--text);padding:12px 14px;font-size:15px}
+.err{color:#f87171;font-size:13px;margin-top:8px;min-height:18px}
+.pay{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.pay label{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px 16px;cursor:pointer;font-weight:600}
+.ticket{background:linear-gradient(135deg,#1e1b4b,#7f1d1d);border-radius:18px;padding:24px;margin-top:16px;display:flex;gap:22px;flex-wrap:wrap;align-items:center}
+.ticket .info{flex:1;min-width:240px}.ticket .info div{margin:6px 0;color:#e0e7ff}
+.qr{background:#fff;border-radius:12px;padding:10px}.bid{font-size:22px;font-weight:800;color:var(--gold)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto}
+.modalbox{background:var(--card);border:1px solid var(--border);border-radius:18px;max-width:760px;width:100%;padding:22px}
+.citygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.citygrid button{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px;text-align:left;font-weight:600}
+.statehead{color:var(--gold);font-weight:700;margin-top:16px}
+footer{border-top:1px solid var(--border);padding:26px 16px;text-align:center;color:var(--muted);font-size:14px}
+.backend-status{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.backend-status .dot{width:9px;height:9px;border-radius:50%;background:#f59e0b;display:inline-block;flex:none}
+.backend-status.connected{color:#22c55e}.backend-status.connected .dot{background:#22c55e}
+.login-backend{text-align:center;margin-top:10px}
+
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#14532d;color:#dcfce7;padding:13px 22px;border-radius:999px;font-weight:700;z-index:200}
+.empty{text-align:center;color:var(--muted);padding:44px 10px}
+.back{background:none;border:none;color:var(--gold);font-weight:700;font-size:15px;padding:6px 0}
+.greeting{font-weight:700;color:var(--gold);padding:8px 4px}
+.loginwrap{min-height:calc(100vh - 130px);display:flex;align-items:center;justify-content:center;padding:34px 16px;background:radial-gradient(circle at 20% 10%,#7f1d1d 0,transparent 38%),radial-gradient(circle at 85% 90%,#4c1d95 0,transparent 42%),var(--bg)}
+.logincard{width:100%;max-width:440px;background:var(--card);border:1px solid var(--border);border-radius:22px;padding:30px 26px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.loginlogo{text-align:center;font-size:34px;font-weight:800}.loginlogo span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.loginsub{text-align:center;color:var(--muted);margin:8px 0 22px}
+.tabs{display:flex;background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:4px;margin-bottom:8px}
+.tabs button{flex:1;background:none;border:none;color:var(--muted);font-weight:700;padding:11px;border-radius:10px}
+.tabs button.active{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff}
+.pwwrap{position:relative}.pwwrap input{padding-right:74px}
+.showpw{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 10px;font-weight:700;font-size:12px}
+.remember{display:flex;align-items:center;gap:9px;margin:16px 0;color:var(--muted);font-size:14px;cursor:pointer}
+.devicenote{text-align:center;color:var(--muted);font-size:12px;margin-top:16px;line-height:1.5}
+.version{text-align:center;color:var(--muted);font-size:12px;margin-top:10px}
+</style>
+</head>
+<body>
+<header><div class="nav">
+<div class="logo">🎬 <span>CineBook</span> India</div>
+<button class="citybtn" id="cityBtn" onclick="openCityPicker()">📍 Madurai ▾</button>
+<div class="spacer"></div>
+<span class="greeting" id="greeting" style="display:none"></span>
+<button class="navbtn" id="navMovies" onclick="showHome()">Movies</button>
+<button class="navbtn" id="navBookings" onclick="showBookings()">My Bookings</button>
+<button class="navbtn" id="logoutBtn" onclick="logout()" style="display:none">Log out</button>
+</div></header>
+<div id="app"></div>
+<footer>CineBook India — Demo project for learning. No real tickets, theatres or payments. Made in India 🇮🇳 • <span>v6</span><br><span class="backend-status" data-backend-status><span class="dot"></span><span data-backend-text>Backend waking up…</span></span></footer>
+<div id="modal"></div>
+<script>
+"use strict";
+const API_BASE = "https://cinebook-india-api.onrender.com";
+let backendConnected=false;
+function setBackendStatus(connected){
+  backendConnected=!!connected;
+  document.querySelectorAll("[data-backend-status]").forEach(el=>{
+    el.classList.toggle("connected",backendConnected);
+    const t=el.querySelector("[data-backend-text]");
+    if(t)t.textContent=backendConnected?"Backend connected ✓":"Backend waking up…";
+  });
+}
+function backendStatusHTML(extraClass){
+  return '<span class="backend-status'+(backendConnected?" connected":"")+(extraClass?" "+extraClass:"")+'" data-backend-status><span class="dot"></span><span data-backend-text>'+(backendConnected?"Backend connected ✓":"Backend waking up…")+'</span></span>';
+}
+async function fetchWithTimeout(url,options,timeoutMs){
+  const controller=("AbortController" in window)?new AbortController():null;
+  const timer=controller?setTimeout(()=>controller.abort(),timeoutMs):null;
+  try{
+    return await fetch(url,Object.assign({},options||{},controller?{signal:controller.signal}:{}));
+  }finally{if(timer)clearTimeout(timer)}
+}
+async function checkBackend(attempt){
+  attempt=attempt||0;
+  if(!backendConnected)setBackendStatus(false);
+  try{
+    const res=await fetchWithTimeout(API_BASE+"/health",{method:"GET"},15000);
+    if(!res.ok)throw new Error("health "+res.status);
+    const data=await res.json().catch(()=>null);
+    if(data&&data.ok===false)throw new Error("health not ok");
+    setBackendStatus(true);
+    return true;
+  }catch(e){
+    setBackendStatus(false);
+    if(attempt<1){
+      // Retry once — Render free backend may be waking up. Never blocks login/booking.
+      setTimeout(()=>{checkBackend(attempt+1)},3000);
+    }
+    return false;
+  }
+}
+async function syncBookingToBackend(booking){
+  const key=bookingsKey();
+  try{
+    const res=await fetchWithTimeout(API_BASE+"/api/bookings",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        localId:booking.id,name:booking.name,phone:booking.phone,email:booking.email,
+        city:booking.city,movie:booking.movie,language:booking.language,
+        theatre:booking.theatre,screen:booking.screen,date:booking.date,time:booking.time,
+        seats:booking.seats,total:booking.total,payment:booking.payment
+      })
+    },8000);
+    if(!res.ok)return;
+    const data=await res.json().catch(()=>null);
+    const serverId=data&&((data.booking&&data.booking.id)||data.id||data.bookingId);
+    if(serverId&&key){
+      try{
+        const all=JSON.parse(localStorage.getItem(key)||"[]");
+        const found=all.find(b=>b.id===booking.id);
+        if(found){found.serverId=serverId;localStorage.setItem(key,JSON.stringify(all));booking.serverId=serverId}
+      }catch(e){}
+      setBackendStatus(true);
+    }
+  }catch(e){/* Best effort only — local ticket already created. */}
+}
+
+const CITIES=[["Madurai","Tamil Nadu"],["Chennai","Tamil Nadu"],["Coimbatore","Tamil Nadu"],["Trichy","Tamil Nadu"],["Salem","Tamil Nadu"],["Tirunelveli","Tamil Nadu"],["Bengaluru","Karnataka"],["Mysuru","Karnataka"],["Mangaluru","Karnataka"],["Hubballi","Karnataka"],["Hyderabad","Telangana"],["Warangal","Telangana"],["Visakhapatnam","Andhra Pradesh"],["Vijayawada","Andhra Pradesh"],["Guntur","Andhra Pradesh"],["Tirupati","Andhra Pradesh"],["Kochi","Kerala"],["Thiruvananthapuram","Kerala"],["Kozhikode","Kerala"],["Thrissur","Kerala"],["Mumbai","Maharashtra"],["Pune","Maharashtra"],["Nagpur","Maharashtra"],["Nashik","Maharashtra"],["Thane","Maharashtra"],["Delhi","Delhi"],["Gurugram","Haryana"],["Noida","Uttar Pradesh"],["Lucknow","Uttar Pradesh"],["Kanpur","Uttar Pradesh"],["Agra","Uttar Pradesh"],["Varanasi","Uttar Pradesh"],["Meerut","Uttar Pradesh"],["Kolkata","West Bengal"],["Siliguri","West Bengal"],["Howrah","West Bengal"],["Ahmedabad","Gujarat"],["Surat","Gujarat"],["Vadodara","Gujarat"],["Rajkot","Gujarat"],["Jaipur","Rajasthan"],["Udaipur","Rajasthan"],["Jodhpur","Rajasthan"],["Kota","Rajasthan"],["Indore","Madhya Pradesh"],["Bhopal","Madhya Pradesh"],["Jabalpur","Madhya Pradesh"],["Patna","Bihar"],["Gaya","Bihar"],["Ranchi","Jharkhand"],["Jamshedpur","Jharkhand"],["Dhanbad","Jharkhand"],["Bhubaneswar","Odisha"],["Cuttack","Odisha"],["Guwahati","Assam"],["Dibrugarh","Assam"],["Chandigarh","Chandigarh"],["Ludhiana","Punjab"],["Amritsar","Punjab"],["Jalandhar","Punjab"],["Dehradun","Uttarakhand"],["Shimla","Himachal Pradesh"],["Srinagar","Jammu & Kashmir"],["Jammu","Jammu & Kashmir"],["Raipur","Chhattisgarh"],["Panaji","Goa"],["Vasco da Gama","Goa"],["Puducherry","Puducherry"],["Imphal","Manipur"],["Shillong","Meghalaya"],["Aizawl","Mizoram"],["Kohima","Nagaland"],["Agartala","Tripura"],["Itanagar","Arunachal Pradesh"],["Gangtok","Sikkim"],["Port Blair","Andaman & Nicobar"]];
+const MOVIES=[
+{id:"m1",title:"Veera: The Last Warrior",language:"Tamil",genre:"Action",duration:148,rating:8.7,cert:"UA",grad:"linear-gradient(135deg,#7f1d1d,#dc2626)",desc:"A fearless warrior rises to protect his village from a ruthless empire."},
+{id:"m2",title:"Monsoon Hearts",language:"Hindi",genre:"Romance",duration:132,rating:8.2,cert:"U",grad:"linear-gradient(135deg,#831843,#ec4899)",desc:"Two strangers meet every monsoon in Mumbai — until one year, everything changes."},
+{id:"m3",title:"Galaxy Hunters",language:"English",genre:"Sci-Fi",duration:141,rating:8.9,cert:"UA",grad:"linear-gradient(135deg,#1e1b4b,#2563eb)",desc:"A crew of bounty hunters races across galaxies to save the last star."},
+{id:"m4",title:"Kadaloram",language:"Malayalam",genre:"Drama",duration:126,rating:8.5,cert:"U",grad:"linear-gradient(135deg,#064e3b,#10b981)",desc:"A fisherman family story from the Kerala coast, full of heart."},
+{id:"m5",title:"Simha Garjana",language:"Telugu",genre:"Action",duration:155,rating:8.4,cert:"UA",grad:"linear-gradient(135deg,#78350f,#f59e0b)",desc:"One man roar shakes the whole city in this mass action entertainer."},
+{id:"m6",title:"Bengaluru Nights",language:"Kannada",genre:"Thriller",duration:119,rating:8.1,cert:"UA",grad:"linear-gradient(135deg,#111827,#6d28d9)",desc:"A cab driver witnesses a crime and must survive one long night."},
+{id:"m7",title:"Chennai Express Returns",language:"Tamil",genre:"Comedy",duration:138,rating:7.9,cert:"U",grad:"linear-gradient(135deg,#9a3412,#fb923c)",desc:"A hilarious train journey from Chennai to Madurai gone totally wrong."},
+{id:"m8",title:"Dil Se Delhi",language:"Hindi",genre:"Drama",duration:144,rating:8.3,cert:"UA",grad:"linear-gradient(135deg,#7c2d12,#ea580c)",desc:"Three generations, one old Delhi haveli, and a secret from 1947."},
+{id:"m9",title:"The Silent Witness",language:"English",genre:"Thriller",duration:112,rating:8.6,cert:"A",grad:"linear-gradient(135deg,#030712,#374151)",desc:"She saw everything. She said nothing. Now the killer is looking for her."},
+{id:"m10",title:"Andhra King",language:"Telugu",genre:"Action",duration:160,rating:8.0,cert:"UA",grad:"linear-gradient(135deg,#450a0a,#b91c1c)",desc:"A small-town hero takes on the biggest don of the state."},
+{id:"m11",title:"Malarum Vizhigal",language:"Tamil",genre:"Romance",duration:124,rating:8.8,cert:"U",grad:"linear-gradient(135deg,#500724,#db2777)",desc:"A flower seller and a violinist fall in love in old Madurai streets."},
+{id:"m12",title:"KGF: New Chapter",language:"Kannada",genre:"Action",duration:152,rating:9.0,cert:"UA",grad:"linear-gradient(135deg,#292524,#a16207)",desc:"The gold mines call again. A new legend is born."}];
+const LANGS=["All","Tamil","Hindi","Telugu","Malayalam","Kannada","English"];
+const TIMES=["10:00 AM","01:30 PM","04:45 PM","07:30 PM","10:45 PM"];
+const CLASSES={Silver:{rows:"ABC",price:150},Gold:{rows:"DEFG",price:220},Platinum:{rows:"HIJ",price:300}};
+function theatresFor(city){return[
+{name:"PVR Cinemas, "+city+" Central Mall",screen:"Screen 1",extra:70},
+{name:"INOX, "+city+" City Centre",screen:"Screen 3",extra:50},
+{name:"Cinepolis, "+city+" Grand Mall",screen:"Screen 2",extra:90},
+{name:"Sri Murugan Cinemas, "+city,screen:"Main Screen",extra:0}];}
+
+/* ============ STATE & ACCOUNTS (login first) ============ */
+const ACCOUNTS_KEY="cinebook_accounts_v1",SESSION_KEY="cinebook_session_v1";
+const LEGACY_BOOKINGS_KEY="cinebook_bookings",LEGACY_CITY_KEY="cinebook_city";
+let currentAccount=null,authMode="signin";
+let state={city:"Madurai",lang:"All",query:"",movie:null,date:null,theatre:null,time:null,seats:[]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>"₹"+Number(n).toLocaleString("en-IN");
+function loadAccounts(){try{const a=JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+function saveAccounts(a){localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(a))}
+function normalizeId(id){return String(id||"").trim().toLowerCase()}
+function bookingsKey(){return currentAccount?"cinebook_bookings:"+currentAccount.id:null}
+function cityKey(){return currentAccount?"cinebook_city:"+currentAccount.id:null}
+function getBookings(){const k=bookingsKey();if(!k)return[];try{return JSON.parse(localStorage.getItem(k)||"[]")}catch(e){return[]}}
+function saveBookings(b){const k=bookingsKey();if(k)localStorage.setItem(k,JSON.stringify(b))}
+function randomHex(bytes){const a=new Uint8Array(bytes);crypto.getRandomValues(a);return Array.from(a,x=>x.toString(16).padStart(2,"0")).join("")}
+async function hashPassword(salt,password){
+  const data=new TextEncoder().encode(salt+password);
+  const digest=await crypto.subtle.digest("SHA-256",data);
+  return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("");
+}
+function setSession(account,remember){
+  const session={accountId:account.id,expiresAt:Date.now()+(remember?30*24*60*60*1000:12*60*60*1000)};
+  localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);
+  (remember?localStorage:sessionStorage).setItem(SESSION_KEY,JSON.stringify(session));
+}
+function restoreSession(){
+  for(const store of [localStorage,sessionStorage]){
+    try{
+      const raw=store.getItem(SESSION_KEY);if(!raw)continue;
+      const session=JSON.parse(raw);
+      if(!session||!session.accountId||!session.expiresAt||Date.now()>session.expiresAt){store.removeItem(SESSION_KEY);continue}
+      const account=loadAccounts().find(a=>a.id===session.accountId);
+      if(account)return account;
+      store.removeItem(SESSION_KEY);
+    }catch(e){store.removeItem(SESSION_KEY)}
+  }
+  return null;
+}
+function migrateLegacyData(account){
+  let legacyBookings=[];try{legacyBookings=JSON.parse(localStorage.getItem(LEGACY_BOOKINGS_KEY)||"[]")}catch(e){}
+  if(Array.isArray(legacyBookings)&&legacyBookings.length)
+    localStorage.setItem("cinebook_bookings:"+account.id,JSON.stringify(legacyBookings));
+  const legacyCity=localStorage.getItem(LEGACY_CITY_KEY);
+  if(legacyCity)localStorage.setItem("cinebook_city:"+account.id,legacyCity);
+  localStorage.removeItem(LEGACY_BOOKINGS_KEY);localStorage.removeItem(LEGACY_CITY_KEY);
+}
+async function createAccount(name,id,password,remember){
+  name=String(name||"").trim();const loginId=normalizeId(id);password=String(password||"");
+  if(!name||!loginId||!password)return{ok:false,error:"Please fill in all fields."};
+  if(password.length<6)return{ok:false,error:"Password must be at least 6 characters."};
+  const accounts=loadAccounts();
+  if(accounts.some(a=>a.loginId===loginId))return{ok:false,error:"An account with this email/username already exists. Please sign in."};
+  const isFirst=accounts.length===0,salt=randomHex(16);
+  const account={id:"u"+Date.now().toString(36)+randomHex(4),name,loginId,salt,hash:await hashPassword(salt,password),createdAt:new Date().toISOString()};
+  accounts.push(account);saveAccounts(accounts);
+  if(isFirst)migrateLegacyData(account);
+  setSession(account,!!remember);return{ok:true,account};
+}
+async function signIn(id,password,remember){
+  const loginId=normalizeId(id);password=String(password||"");
+  if(!loginId||!password)return{ok:false,error:"Please fill in all fields."};
+  const account=loadAccounts().find(a=>a.loginId===loginId);
+  if(!account)return{ok:false,error:"No account found with this email/username. Please create an account."};
+  if(await hashPassword(account.salt,password)!==account.hash)return{ok:false,error:"Incorrect password. Please try again."};
+  setSession(account,!!remember);return{ok:true,account};
+}
+function applyAccount(account){
+  currentAccount=account;
+  state.city=localStorage.getItem(cityKey())||"Madurai";
+  state.movie=null;state.seats=[];state.query="";state.lang="All";
+  updateHeader();
+}
+function updateHeader(){
+  const loggedIn=!!currentAccount;
+  $("cityBtn").style.display=loggedIn?"":"none";
+  $("navMovies").style.display=loggedIn?"":"none";
+  $("navBookings").style.display=loggedIn?"":"none";
+  $("logoutBtn").style.display=loggedIn?"":"none";
+  $("greeting").style.display=loggedIn?"":"none";
+  if(loggedIn){
+    $("greeting").textContent="👋 Hi, "+currentAccount.name;
+    $("cityBtn").textContent="📍 "+state.city+" ▾";
+  }
+}
+function requireLogin(){if(currentAccount)return true;renderLogin();return false}
+function logout(){
+  localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);
+  currentAccount=null;state.movie=null;state.seats=[];closeModal();updateHeader();renderLogin();
+  toast("Logged out. See you soon!");
+}
+function setAuthMode(mode){authMode=mode;renderLogin()}
+function togglePassword(){
+  const input=$("authPassword"),btn=$("togglePw");if(!input)return;
+  const show=input.type==="password";input.type=show?"text":"password";if(btn)btn.textContent=show?"Hide":"Show";
+}
+function renderLogin(){
+  const create=authMode==="create";
+  $("app").innerHTML='<main class="loginwrap"><section class="logincard">'
+  +'<div class="loginlogo">🎬 <span>CineBook</span> India</div>'
+  +'<p class="loginsub">'+(create?"Create your account to book movie tickets across India.":"Welcome back! Log in to book movie tickets across India.")+'</p>'
+  +'<div class="tabs"><button class="'+(!create?"active":"")+'" onclick="setAuthMode(\'signin\')">Sign in</button>'
+  +'<button class="'+(create?"active":"")+'" onclick="setAuthMode(\'create\')">Create account</button></div>'
+  +(create?'<label class="f">Your name</label><input class="f" id="authName" placeholder="Enter your name" autocomplete="name">':"")
+  +'<label class="f">Email or username</label><input class="f" id="authId" placeholder="Enter email" autocomplete="username">'
+  +'<label class="f">Password</label><div class="pwwrap"><input class="f" id="authPassword" type="password" placeholder="Minimum 6 characters" autocomplete="'+(create?"new-password":"current-password")+'">'
+  +'<button type="button" class="showpw" id="togglePw" onclick="togglePassword()">Show</button></div>'
+  +'<label class="remember"><input type="checkbox" id="authRemember" checked> Remember me for 30 days</label>'
+  +'<div class="err" id="authErr"></div>'
+  +'<button class="btn" id="authBtn" onclick="submitAuth()">'+(create?"Create account":"Sign in")+'</button>'
+  +'<p class="devicenote">🔒 Your account is saved on this device/browser only. Your bookings are private to your account on this device.</p>'
+  +'<div class="version">CineBook India v6</div>'
+  +'<div class="login-backend">'+backendStatusHTML()+'</div>'
+  +'</section></main>';
+  window.scrollTo(0,0);
+  setTimeout(()=>{const i=$(create?"authName":"authId");if(i)i.focus()},50);
+}
+async function submitAuth(){
+  const err=$("authErr"),btn=$("authBtn");
+  const id=$("authId").value,password=$("authPassword").value,remember=$("authRemember").checked;
+  if(btn)btn.disabled=true;
+  try{
+    const result=authMode==="create"
+      ?await createAccount($("authName").value,id,password,remember)
+      :await signIn(id,password,remember);
+    if(!result.ok){err.textContent=result.error;if(btn)btn.disabled=false;return}
+    applyAccount(result.account);showHome();
+    toast(authMode==="create"?"Account created. Welcome, "+result.account.name+"!":"Welcome back, "+result.account.name+"!");
+  }catch(e){err.textContent="Something went wrong. Please try again.";if(btn)btn.disabled=false}
+}
+function toast(msg){const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
+function fmtDur(m){return Math.floor(m/60)+"h "+(m%60)+"m"}
+function nextDays(n){const out=[];for(let i=0;i<n;i++){const d=new Date();d.setDate(d.getDate()+i);out.push(d)}return out}
+function dateKey(d){return d.toISOString().slice(0,10)}
+function dateLabel(d){return d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"})}
+function hashCode(s){let h=0;for(let i=0;i<s.length;i++){h=(h<<5)-h+s.charCodeAt(i);h|=0}return Math.abs(h)}
+function seatClass(row){for(const k in CLASSES)if(CLASSES[k].rows.includes(row))return k;return "Silver"}
+function seatPrice(row,theatre){return CLASSES[seatClass(row)].price+(theatre?theatre.extra:0)}
+function showKey(){return [state.city,state.movie.id,state.theatre.name,dateKey(state.date),state.time].join("|")}
+function bookedSeats(){
+  const key=showKey(),set=new Set(),seed=hashCode(key);
+  "ABCDEFGHIJ".split("").forEach((r,ri)=>{for(let n=1;n<=14;n++){if(((seed>>(ri%16))+ri*7+n*13)%9===0)set.add(r+n)}});
+  getBookings().filter(b=>b.showKey===key&&b.status==="CONFIRMED").forEach(b=>b.seats.forEach(s=>set.add(s)));
+  return set;
+}
+function totals(seats,theatre){
+  const subtotal=seats.reduce((sum,s)=>sum+seatPrice(s[0],theatre),0);
+  const fee=seats.length*25, gst=Math.round(fee*0.18);
+  return {subtotal,fee,gst,total:subtotal+fee+gst};
+}
+
+/* ============ CITY PICKER ============ */
+function openCityPicker(){if(!requireLogin())return;
+  $("modal").innerHTML='<div class="modal" onclick="if(event.target===this)closeModal()"><div class="modalbox">'
+  +'<h2>Select your city</h2><p class="meta">'+CITIES.length+' cities across India</p>'
+  +'<input class="f" id="citySearch" placeholder="Search city or state..." oninput="renderCities(this.value)">'
+  +'<div id="cityList"></div>'
+  +'<button class="btn ghost" style="margin-top:18px" onclick="closeModal()">Close</button></div></div>';
+  renderCities("");setTimeout(()=>{const i=$("citySearch");if(i)i.focus()},50);
+}
+function renderCities(q){
+  q=(q||"").toLowerCase();const groups={};
+  CITIES.filter(c=>c[0].toLowerCase().includes(q)||c[1].toLowerCase().includes(q)).forEach(c=>{(groups[c[1]]=groups[c[1]]||[]).push(c[0])});
+  let html="";Object.keys(groups).sort().forEach(st=>{
+    html+='<div class="statehead">'+esc(st)+'</div><div class="citygrid">'
+    +groups[st].map(c=>'<button onclick="selectCity(\''+esc(c)+'\')">📍 '+esc(c)+'</button>').join("")+"</div>";
+  });
+  $("cityList").innerHTML=html||'<div class="empty">No city found. Try another search.</div>';
+}
+function closeModal(){$("modal").innerHTML=""}
+function selectCity(city){if(!requireLogin())return;state.city=city;localStorage.setItem(cityKey(),city);$("cityBtn").textContent="📍 "+city+" ▾";closeModal();showHome();toast("City set to "+city)}
+
+/* ============ HOME ============ */
+function showHome(){if(!requireLogin())return;
+  state.movie=null;state.seats=[];
+  const list=MOVIES.filter(m=>(state.lang==="All"||m.language===state.lang)&&(m.title.toLowerCase().includes(state.query)||m.genre.toLowerCase().includes(state.query)));
+  $("app").innerHTML=
+  '<section class="hero"><h1>Book Movie Tickets in '+esc(state.city)+'</h1><p>Choose a movie, pick your seats, get your ticket instantly — anywhere in India.</p></section>'
+  +'<div class="wrap"><div class="toolbar">'
+  +'<input class="search" placeholder="Search movies or genres..." value="'+esc(state.query)+'" oninput="state.query=this.value.toLowerCase();showHomeKeepFocus(this)">'
+  +LANGS.map(l=>'<button class="chip'+(state.lang===l?" active":"")+'" onclick="state.lang=\''+l+'\';showHome()">'+l+'</button>').join("")
+  +'</div>'
+  +(list.length?'<div class="grid">'+list.map(movieCard).join("")+"</div>":'<div class="empty">No movies found. Try another search or language.</div>')
+  +'<h2 class="sec">🎁 Offers for you</h2><div class="offers">'
+  +'<div class="offer"><b>CINE50</b><p class="meta">Flat ₹50 off on 2+ tickets (demo offer)</p></div>'
+  +'<div class="offer"><b>UPIFIRST</b><p class="meta">Extra savings on UPI payments (demo offer)</p></div>'
+  +'<div class="offer"><b>WEEKEND</b><p class="meta">Free popcorn on Platinum seats (demo offer)</p></div>'
+  +'</div></div>';
+  window.scrollTo(0,0);
+}
+function showHomeKeepFocus(el){const v=el.value,pos=el.selectionStart;showHome();const i=document.querySelector(".search");if(i){i.focus();i.setSelectionRange(pos,pos);i.value=v}}
+function movieCard(m){
+  return '<article class="movie"><div class="poster" style="background:'+m.grad+'"><div class="big">'+esc(m.title[0])+'</div><div class="pt">'+esc(m.title)+'</div></div>'
+  +'<div class="mbody"><span class="rating">★ '+m.rating.toFixed(1)+'</span> <span class="meta">'+m.cert+' • '+fmtDur(m.duration)+'</span>'
+  +'<div class="meta">'+m.language+' • '+m.genre+'</div><p class="meta">'+esc(m.desc)+'</p>'
+  +'<button class="btn" onclick="openMovie(\''+m.id+'\')">Book Tickets</button></div></article>';
+}
+
+/* ============ MOVIE / SHOWTIMES ============ */
+function openMovie(id){if(!requireLogin())return;
+  state.movie=MOVIES.find(m=>m.id===id);state.date=nextDays(7)[0];state.seats=[];renderShows();
+}
+function renderShows(){
+  const m=state.movie,days=nextDays(7);
+  $("app").innerHTML='<div class="wrap"><button class="back" onclick="showHome()">← Back to movies</button>'
+  +'<div class="panel"><div class="poster" style="background:'+m.grad+';border-radius:14px"><div class="big">'+esc(m.title[0])+'</div><div class="pt">'+esc(m.title)+'</div></div>'
+  +'<p style="margin-top:14px"><span class="rating">★ '+m.rating.toFixed(1)+'</span> • '+m.cert+' • '+fmtDur(m.duration)+' • '+m.language+' • '+m.genre+'</p>'
+  +'<p class="meta">'+esc(m.desc)+'</p>'
+  +'<h2 class="sec">Select date</h2><div class="dates">'
+  +days.map((d,i)=>'<button class="date'+(dateKey(d)===dateKey(state.date)?" active":"")+'" onclick="state.date=nextDays(7)['+i+'];renderShows()"><div>'+d.toLocaleDateString("en-IN",{weekday:"short"})+'</div><b>'+d.getDate()+'</b><div>'+d.toLocaleDateString("en-IN",{month:"short"})+'</div></button>').join("")
+  +'</div><h2 class="sec">Theatres in '+esc(state.city)+' — '+dateLabel(state.date)+'</h2>'
+  +theatresFor(state.city).map((t,ti)=>'<div class="theatre"><b>'+esc(t.name)+'</b><div class="meta">'+t.screen+' • Tickets from '+money(150+t.extra)+' • Silver '+money(150+t.extra)+' / Gold '+money(220+t.extra)+' / Platinum '+money(300+t.extra)+'</div>'
+    +'<div class="times">'+TIMES.map(time=>'<button class="time" onclick="openSeats('+ti+',\''+time+'\')">'+time+'</button>').join("")+'</div></div>').join("")
+  +'</div></div>';
+  window.scrollTo(0,0);
+}
+
+/* ============ SEATS ============ */
+function openSeats(ti,time){state.theatre=theatresFor(state.city)[ti];state.time=time;state.seats=[];renderSeats()}
+function renderSeats(){
+  const booked=bookedSeats(),t=totals(state.seats,state.theatre);
+  let rows="";
+  "ABCDEFGHIJ".split("").forEach(r=>{
+    rows+='<div class="srow"><span class="rlabel">'+r+'</span>';
+    for(let n=1;n<=14;n++){
+      if(n===8)rows+='<span class="gap"></span>';
+      const id=r+n,isB=booked.has(id),isS=state.seats.includes(id);
+      rows+='<button class="seat'+(isB?" booked":isS?" sel":"")+'" '+(isB?"disabled":"")+' onclick="toggleSeat(\''+id+'\')" title="'+id+' • '+seatClass(r)+' • '+money(seatPrice(r,state.theatre))+'">'+n+'</button>';
+    }
+    rows+='<span class="rlabel">'+r+'</span></div>';
+  });
+  $("app").innerHTML='<div class="wrap"><button class="back" onclick="renderShows()">← Back to showtimes</button>'
+  +'<div class="panel"><h2>'+esc(state.movie.title)+'</h2><p class="meta">'+esc(state.theatre.name)+' • '+state.theatre.screen+'<br>'+dateLabel(state.date)+' • '+state.time+' • '+esc(state.city)+'</p>'
+  +'<div class="screen">SCREEN THIS WAY</div><div class="seats">'+rows+'</div>'
+  +'<div class="legend"><span><i style="border:1px solid var(--green)"></i>Available</span><span><i style="background:var(--green)"></i>Selected</span><span><i style="background:#3f3f46"></i>Booked</span>'
+  +'<span>Silver A–C '+money(150+state.theatre.extra)+'</span><span>Gold D–G '+money(220+state.theatre.extra)+'</span><span>Platinum H–J '+money(300+state.theatre.extra)+'</span></div>'
+  +summaryHTML(t)
+  +'<button class="btn" style="margin-top:16px" '+(state.seats.length?"":"disabled")+' onclick="openCheckout()">Proceed to Pay '+(state.seats.length?money(t.total):"")+'</button>'
+  +'</div></div>';
+}
+function summaryHTML(t){
+  return '<div class="summary"><div class="row"><span>Selected seats</span><b>'+(state.seats.length?state.seats.slice().sort().join(", "):"None")+'</b></div>'
+  +'<div class="row"><span>Ticket subtotal</span><span>'+money(t.subtotal)+'</span></div>'
+  +'<div class="row"><span>Convenience fee ('+state.seats.length+' × ₹25)</span><span>'+money(t.fee)+'</span></div>'
+  +'<div class="row"><span>GST on fee (18%)</span><span>'+money(t.gst)+'</span></div>'
+  +'<div class="row total"><span>Total payable</span><span>'+money(t.total)+'</span></div></div>';
+}
+function toggleSeat(id){
+  const i=state.seats.indexOf(id);
+  if(i>=0)state.seats.splice(i,1);
+  else{if(state.seats.length>=10){toast("Maximum 10 seats per booking");return}state.seats.push(id)}
+  renderSeats();
+}
+
+/* ============ CHECKOUT ============ */
+function openCheckout(){
+  const t=totals(state.seats,state.theatre);
+  $("app").innerHTML='<div class="wrap"><button class="back" onclick="renderSeats()">← Back to seats</button>'
+  +'<div class="panel"><h2>Checkout</h2><p class="meta">'+esc(state.movie.title)+' • '+esc(state.theatre.name)+'<br>'+dateLabel(state.date)+' • '+state.time+' • Seats: '+state.seats.slice().sort().join(", ")+'</p>'
+  +'<label class="f">Full name</label><input class="f" id="bkName" placeholder="Enter your name" autocomplete="name" value="'+esc(currentAccount?currentAccount.name:"")+'">'
+  +'<label class="f">Mobile number (10 digits)</label><input class="f" id="bkPhone" placeholder="Enter mobile number" inputmode="numeric" maxlength="10" autocomplete="tel">'
+  +'<label class="f">Email</label><input class="f" id="bkEmail" placeholder="Enter email" autocomplete="email" value="'+esc(currentAccount&&currentAccount.loginId.includes("@")?currentAccount.loginId:"")+'">'
+  +'<label class="f">Payment method (demo — no real payment)</label><div class="pay">'
+  +'<label><input type="radio" name="pay" value="UPI" checked onchange="payExtra()"> UPI</label>'
+  +'<label><input type="radio" name="pay" value="Card" onchange="payExtra()"> Card</label>'
+  +'<label><input type="radio" name="pay" value="NetBanking" onchange="payExtra()"> NetBanking</label></div>'
+  +'<div id="payExtra"></div>'+summaryHTML(t)
+  +'<div class="err" id="bkErr"></div>'
+  +'<button class="btn" onclick="confirmBooking()">Pay '+money(t.total)+' & Confirm Booking</button>'
+  +'<p class="meta" style="margin-top:10px">This is a demo checkout. No money will be charged.</p>'
+  +'</div></div>';
+  payExtra();window.scrollTo(0,0);
+}
+function payExtra(){
+  const m=document.querySelector('input[name="pay"]:checked').value;
+  $("payExtra").innerHTML=m==="UPI"?'<label class="f">UPI ID</label><input class="f" id="payDetail" placeholder="Enter UPI ID">'
+    :m==="Card"?'<label class="f">Card number (demo)</label><input class="f" id="payDetail" placeholder="Enter card number" maxlength="19">'
+    :'<label class="f">Select bank</label><input class="f" id="payDetail" placeholder="Enter bank name">';
+}
+function confirmBooking(){
+  const name=$("bkName").value.trim(),phone=$("bkPhone").value.trim(),email=$("bkEmail").value.trim();
+  const pay=document.querySelector('input[name="pay"]:checked').value,detail=($("payDetail")||{}).value||"";
+  const err=$("bkErr");
+  if(name.length<3){err.textContent="Please enter your full name.";return}
+  if(!/^[6-9]\d{9}$/.test(phone)){err.textContent="Enter a valid 10-digit Indian mobile number.";return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent="Enter a valid email address.";return}
+  if(pay==="UPI"&&!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(detail.trim())){err.textContent="Enter a valid UPI ID (e.g. name@okhdfcbank).";return}
+  if(pay==="Card"&&detail.replace(/\s/g,"").length<12){err.textContent="Enter a valid demo card number.";return}
+  const t=totals(state.seats,state.theatre);
+  const booking={id:"CB"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase(),
+    showKey:showKey(),name,phone,email,city:state.city,movie:state.movie.title,language:state.movie.language,
+    theatre:state.theatre.name,screen:state.theatre.screen,date:dateLabel(state.date),time:state.time,
+    seats:state.seats.slice().sort(),total:t.total,payment:pay,status:"CONFIRMED",createdAt:new Date().toISOString()};
+  const all=getBookings();all.unshift(booking);saveBookings(all);
+  showTicket(booking);toast("Booking confirmed!");
+  syncBookingToBackend(booking);
+}
+
+/* ============ TICKET / MY BOOKINGS ============ */
+function ticketHTML(b){
+  return '<div class="ticket"><div class="info"><div class="bid">'+esc(b.id)+'</div>'
+  +'<div><b style="font-size:20px">'+esc(b.movie)+'</b> ('+esc(b.language)+')</div>'
+  +'<div>🏛 '+esc(b.theatre)+' • '+esc(b.screen)+'</div>'
+  +'<div>📍 '+esc(b.city)+' &nbsp; 📅 '+esc(b.date)+' &nbsp; 🕐 '+esc(b.time)+'</div>'
+  +'<div>💺 Seats: <b>'+b.seats.join(", ")+'</b></div>'
+  +'<div>👤 '+esc(b.name)+' • '+esc(b.phone)+'</div>'
+  +'<div>💳 '+esc(b.payment)+' (demo) &nbsp; Total: <b>'+money(b.total)+'</b></div>'
+  +'<div>Status: <b>'+esc(b.status)+'</b></div></div>'
+  +'<div class="qr"><canvas id="qr-'+esc(b.id)+'" width="140" height="140"></canvas><div style="color:#111;text-align:center;font-size:12px;font-weight:700">'+esc(b.id)+'</div></div></div>';
+}
+function drawQR(id){
+  const c=$("qr-"+id);if(!c)return;const x=c.getContext("2d"),n=21,cell=c.width/n;let seed=hashCode(id);
+  x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.fillStyle="#111";
+  const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(rnd()>0.52)x.fillRect(i*cell,j*cell,cell,cell);
+  [[0,0],[n-7,0],[0,n-7]].forEach(p=>{x.fillStyle="#111";x.fillRect(p[0]*cell,p[1]*cell,7*cell,7*cell);x.fillStyle="#fff";x.fillRect((p[0]+1)*cell,(p[1]+1)*cell,5*cell,5*cell);x.fillStyle="#111";x.fillRect((p[0]+2)*cell,(p[1]+2)*cell,3*cell,3*cell)});
+}
+function showTicket(b){
+  $("app").innerHTML='<div class="wrap"><h2 class="sec">🎉 Booking Confirmed!</h2><p class="meta">Show this ticket at the theatre entrance (demo ticket).</p>'
+  +ticketHTML(b)
+  +'<div style="display:flex;gap:12px;margin-top:18px;flex-wrap:wrap"><button class="btn" style="flex:1" onclick="showBookings()">View My Bookings</button>'
+  +'<button class="btn ghost" style="flex:1" onclick="showHome()">Book Another Movie</button></div></div>';
+  drawQR(b.id);window.scrollTo(0,0);
+}
+function showBookings(){if(!requireLogin())return;
+  const list=getBookings();
+  $("app").innerHTML='<div class="wrap"><h2 class="sec">My Bookings</h2>'
+  +(list.length?list.map(b=>ticketHTML(b)
+    +(b.status==="CONFIRMED"?'<button class="btn ghost" style="margin-top:12px" onclick="cancelBooking(\''+b.id+'\')">Cancel this booking</button>':"")
+  ).join(""):'<div class="empty">No bookings yet.<br><br><button class="btn" style="max-width:280px" onclick="showHome()">Browse Movies</button></div>')
+  +'</div>';
+  list.forEach(b=>drawQR(b.id));window.scrollTo(0,0);
+}
+function cancelBooking(id){
+  if(!confirm("Cancel booking "+id+"? Seats will be released."))return;
+  const list=getBookings().map(b=>b.id===id?Object.assign({},b,{status:"CANCELLED"}):b);
+  saveBookings(list);toast("Booking cancelled. Seats released.");showBookings();
+}
+
+/* ============ INIT ============ */
+(function init(){
+  if("scrollRestoration" in history)history.scrollRestoration="manual";
+  state.query="";state.lang="All";state.movie=null;state.seats=[];state.date=null;state.theatre=null;state.time=null;
+  window.scrollTo(0,0);
+  // Refresh always goes back to the login screen (as requested)
+  localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);
+  currentAccount=null;updateHeader();renderLogin();
+  setTimeout(()=>{checkBackend()},0);
+})();
+</script>
+</body>
+</html>
